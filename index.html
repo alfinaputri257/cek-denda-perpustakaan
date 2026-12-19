@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cek Denda Perpustakaan</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #eef3f9;
+            margin: 0;
+            padding: 30px 15px;
+        }
+
+        .container {
+            max-width: 480px;
+            margin: auto;
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .header h2 {
+            color: #245b91;
+        }
+
+        .header p {
+            color: #777;
+            font-size: 14px;
+        }
+
+        label {
+            display: block;
+            margin-top: 15px;
+            margin-bottom: 7px;
+            font-weight: bold;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 7px;
+            font-size: 15px;
+        }
+
+        button {
+            width: 100%;
+            padding: 13px;
+            margin-top: 22px;
+            background: #2866a5;
+            color: white;
+            border: none;
+            border-radius: 7px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #194b7c;
+        }
+
+        #hasil {
+            display: none;
+            margin-top: 25px;
+            padding: 18px;
+            background: #f0f6fc;
+            border-radius: 10px;
+        }
+
+        #hasil h3 {
+            color: #245b91;
+            text-align: center;
+        }
+
+        .data {
+            margin: 12px 0;
+            font-size: 14px;
+        }
+
+        .total {
+            font-size: 20px;
+            font-weight: bold;
+            color: #245b91;
+        }
+
+        .reset {
+            background: #777;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="header">
+        <h2>📚 Perpustakaan Digital</h2>
+        <p>Layanan Pengecekan Denda Pengembalian Buku</p>
+    </div>
+
+    <h3>Formulir Pengecekan</h3>
+
+    <label>Nama Peminjam</label>
+    <input type="text" id="nama" placeholder="Masukkan nama peminjam">
+
+    <label>Kode Buku</label>
+    <input type="text" id="kode" placeholder="Contoh: BK001">
+
+    <label>Jumlah Buku</label>
+    <input type="number" id="jumlah" min="1" step="1" placeholder="Masukkan jumlah buku">
+
+    <label>Hari Keterlambatan</label>
+    <input type="number" id="hari" min="0" step="1" placeholder="Masukkan hari keterlambatan">
+
+    <button type="button" onclick="cekDenda()">
+        Cek Denda Sekarang
+    </button>
+
+    <div id="hasil">
+        <h3>Hasil Pengecekan</h3>
+
+        <div class="data" id="namaHasil"></div>
+        <div class="data" id="kodeHasil"></div>
+        <div class="data" id="jumlahHasil"></div>
+        <div class="data" id="hariHasil"></div>
+        <div class="data" id="statusHasil"></div>
+
+        <hr>
+
+        <p>Total Denda:</p>
+        <div class="total" id="totalHasil"></div>
+
+        <button type="button" class="reset" onclick="resetForm()">
+            Cek Data Lain
+        </button>
+    </div>
+
+</div>
+
+<script>
+function cekDenda() {
+
+    let nama = document.getElementById("nama").value.trim();
+    let kode = document.getElementById("kode").value.trim();
+
+    let jumlahInput = document.getElementById("jumlah").value;
+    let hariInput = document.getElementById("hari").value;
+
+    let jumlah = Number(jumlahInput);
+    let hari = Number(hariInput);
+
+    // Validasi data
+    if (
+        nama === "" ||
+        kode === "" ||
+        jumlahInput === "" ||
+        hariInput === ""
+    ) {
+        alert("Semua data harus diisi!");
+        return;
+    }
+
+    if (
+        !Number.isInteger(jumlah) ||
+        !Number.isInteger(hari) ||
+        jumlah < 1 ||
+        hari < 0
+    ) {
+        alert("Input tidak valid!");
+        return;
+    }
+
+    let status;
+    let tarif = 0;
+    let totalDenda = 0;
+
+    // Percabangan untuk menentukan denda
+    if (hari === 0) {
+
+        status = "Tidak Ada Denda";
+
+    } else if (hari <= 7) {
+
+        status = "Denda Ringan";
+        tarif = 500;
+        totalDenda = hari * tarif * jumlah;
+
+    } else if (hari <= 30) {
+
+        status = "Denda Berat";
+        tarif = 1000;
+        totalDenda = hari * tarif * jumlah;
+
+    } else {
+
+        status = "Akun Dibekukan";
+        tarif = 1000;
+        totalDenda = hari * tarif * jumlah;
+
+    }
+
+    // Menampilkan hasil
+    document.getElementById("namaHasil").innerText =
+        "Nama Peminjam: " + nama;
+
+    document.getElementById("kodeHasil").innerText =
+        "Kode Buku: " + kode;
+
+    document.getElementById("jumlahHasil").innerText =
+        "Jumlah Buku: " + jumlah;
+
+    document.getElementById("hariHasil").innerText =
+        "Hari Terlambat: " + hari + " hari";
+
+    document.getElementById("statusHasil").innerText =
+        "Status: " + status;
+
+    document.getElementById("totalHasil").innerText =
+        "Rp " + totalDenda.toLocaleString("id-ID");
+
+    document.getElementById("hasil").style.display = "block";
+}
+
+// Menghapus data untuk pengecekan berikutnya
+function resetForm() {
+
+    document.getElementById("nama").value = "";
+    document.getElementById("kode").value = "";
+    document.getElementById("jumlah").value = "";
+    document.getElementById("hari").value = "";
+
+    document.getElementById("hasil").style.display = "none";
+}
+</script>
+
+</body>
+</html>
